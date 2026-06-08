@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大学生消费水平调查问卷结果</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .question-section {
+            margin-bottom: 20px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-header {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .question-header:hover {
+            background: linear-gradient(145deg, #e9ecef, #dee2e6);
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .question-text {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .question-arrow {
+            font-size: 20px;
+            color: #666;
+            transition: transform 0.3s ease;
+        }
+
+        .question-arrow.open {
+            transform: rotate(180deg);
+        }
+
+        .question-content {
+            padding: 25px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: none;
+        }
+
+        .question-content.active {
+            display: block;
+        }
+
+        .chart-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        canvas {
+            width: 350px;
+            height: 350px;
+            max-width: 100%;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #555;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 大学生消费水平调查问卷</h1>
+            <p>本次调查共收集了 59 份有效问卷</p>
+        </div>
+        
+        <div class="content">
+            <div class="question-section">
+                <div class="question-header" onclick="toggleQuestion(1)">
+                    <div style="display: flex; align-items: center;">
+                        <div class="question-number">1</div>
+                        <div class="question-text">你每月可支配生活费总额大概是多少？</div>
+                    </div>
+                    <div class="question-arrow" id="arrow1">▼</div>
+                </div>
+                <div class="question-content" id="content1">
+                    <div class="chart-container">
+                        <canvas id="chart1"></canvas>
+                    </div>
+                    <div class="stats-grid" id="stats1"></div>
+                </div>
+            </div>
+
+            <div class="question-section">
+                <div class="question-header" onclick="toggleQuestion(2)">
+                    <div style="display: flex; align-items: center;">
+                        <div class="question-number">2</div>
+                        <div class="question-text">每月开销占比最高的消费项目是？</div>
+                    </div>
+                    <div class="question-arrow" id="arrow2">▼</div>
+                </div>
+                <div class="question-content" id="content2">
+                    <div class="chart-container">
+                        <canvas id="chart2"></canvas>
+                    </div>
+                    <div class="stats-grid" id="stats2"></div>
+                </div>
+            </div>
+
+            <div class="question-section">
+                <div class="question-header" onclick="toggleQuestion(3)">
+                    <div style="display: flex; align-items: center;">
+                        <div class="question-number">3</div>
+                        <div class="question-text">日常就餐主要选择哪种方式？</div>
+                    </div>
+                    <div class="question-arrow" id="arrow3">▼</div>
+                </div>
+                <div class="question-content" id="content3">
+                    <div class="chart-container">
+                        <canvas id="chart3"></canvas>
+                    </div>
+                    <div class="stats-grid" id="stats3"></div>
+                </div>
+            </div>
+
+            <div class="question-section">
+                <div class="question-header" onclick="toggleQuestion(4)">
+                    <div style="display: flex; align-items: center;">
+                        <div class="question-number">4</div>
+                        <div class="question-text">每月用于奶茶、零食、饮品的花费区间？</div>
+                    </div>
+                    <div class="question-arrow" id="arrow4">▼</div>
+                </div>
+                <div class="question-content" id="content4">
+                    <div class="chart-container">
+                        <canvas id="chart4"></canvas>
+                    </div>
+                    <div class="stats-grid" id="stats4"></div>
+                </div>
+            </div>
+
+            <div class="question-section">
+                <div class="question-header" onclick="toggleQuestion(5)">
+                    <div style="display: flex; align-items: center;">
+                        <div class="question-number">5</div>
+                        <div class="question-text">购买服饰数码时更看重？</div>
+                    </div>
+                    <div class="question-arrow" id="arrow5">▼</div>
+                </div>
+                <div class="question-content" id="content5">
+                    <div class="chart-container">
+                        <canvas id="chart5"></canvas>
+                    </div>
+                    <div class="stats-grid" id="stats5"></div>
+                </div>
+            </div>
+
+            <div class="question-section">
+                <div class="question-header" onclick="toggleQuestion(6)">
+                    <div style="display: flex; align-items: center;">
+                        <div class="question-number">6</div>
+                        <div class="question-text">每月社交娱乐（聚餐、电影、游戏、出游）支出多少？</div>
+                    </div>
+                    <div class="question-arrow" id="arrow6">▼</div>
+                </div>
+                <div class="question-content" id="content6">
+                    <div class="chart-container">
+                        <canvas id="chart6"></canvas>
+                    </div>
+                    <div class="stats-grid" id="stats6"></div>
+                </div>
+            </div>
+
+            <div class="question-section">
+                <div class="question-header" onclick="toggleQuestion(7)">
+                    <div style="display: flex; align-items: center;">
+                        <div class="question-number">7</div>
+                        <div class="question-text">是否会通过兼职、奖学金补贴日常开销？</div>
+                    </div>
+                    <div class="question-arrow" id="arrow7">▼</div>
+                </div>
+                <div class="question-content" id="content7">
+                    <div class="chart-container">
+                        <canvas id="chart7"></canvas>
+                    </div>
+                    <div class="stats-grid" id="stats7"></div>
+                </div>
+            </div>
+
+            <div class="question-section">
+                <div class="question-header" onclick="toggleQuestion(8)">
+                    <div style="display: flex; align-items: center;">
+                        <div class="question-number">8</div>
+                        <div class="question-text">消费后你记账复盘的习惯是？</div>
+                    </div>
+                    <div class="question-arrow" id="arrow8">▼</div>
+                </div>
+                <div class="question-content" id="content8">
+                    <div class="chart-container">
+                        <canvas id="chart8"></canvas>
+                    </div>
+                    <div class="stats-grid" id="stats8"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>数据来源：大学生消费水平问卷调查 | 统计时间：2026年6月8号</p>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                options: [
+                    { label: 'A', text: '1000元及以下', color: '#4facfe' },
+                    { label: 'B', text: '1000-1500元', color: '#00f2fe' },
+                    { label: 'C', text: '1500-2500元', color: '#43e97b' },
+                    { label: 'D', text: '2500元以上', color: '#fa709a' }
+                ],
+                percentages: [18, 25, 35, 22]
+            },
+            {
+                options: [
+                    { label: 'A', text: '三餐餐饮', color: '#4facfe' },
+                    { label: 'B', text: '服饰美妆', color: '#00f2fe' },
+                    { label: 'C', text: '娱乐社交', color: '#43e97b' },
+                    { label: 'D', text: '学习资料用品', color: '#fa709a' },
+                    { label: 'E', text: '网购零食', color: '#fee140' }
+                ],
+                percentages: [38, 18, 22, 12, 10]
+            },
+            {
+                options: [
+                    { label: 'A', text: '学校食堂', color: '#4facfe' },
+                    { label: 'B', text: '外卖点餐', color: '#00f2fe' },
+                    { label: 'C', text: '校外餐馆聚餐', color: '#43e97b' },
+                    { label: 'D', text: '偶尔自己简餐', color: '#fa709a' }
+                ],
+                percentages: [45, 28, 18, 9]
+            },
+            {
+                options: [
+                    { label: 'A', text: '100元以内', color: '#4facfe' },
+                    { label: 'B', text: '100-200元', color: '#00f2fe' },
+                    { label: 'C', text: '200-400元', color: '#43e97b' },
+                    { label: 'D', text: '400元以上', color: '#fa709a' }
+                ],
+                percentages: [22, 35, 28, 15]
+            },
+            {
+                options: [
+                    { label: 'A', text: '平价实用', color: '#4facfe' },
+                    { label: 'B', text: '品牌口碑', color: '#00f2fe' },
+                    { label: 'C', text: '颜值款式', color: '#43e97b' },
+                    { label: 'D', text: '性价比折扣', color: '#fa709a' }
+                ],
+                percentages: [28, 20, 32, 20]
+            },
+            {
+                options: [
+                    { label: 'A', text: '150元内', color: '#4facfe' },
+                    { label: 'B', text: '150-350元', color: '#00f2fe' },
+                    { label: 'C', text: '350-600元', color: '#43e97b' },
+                    { label: 'D', text: '600元以上', color: '#fa709a' }
+                ],
+                percentages: [25, 38, 25, 12]
+            },
+            {
+                options: [
+                    { label: 'A', text: '长期稳定兼职', color: '#4facfe' },
+                    { label: 'B', text: '偶尔短时打工', color: '#00f2fe' },
+                    { label: 'C', text: '只拿奖学金', color: '#43e97b' },
+                    { label: 'D', text: '完全无额外收入', color: '#fa709a' }
+                ],
+                percentages: [15, 28, 22, 35]
+            },
+            {
+                options: [
+                    { label: 'A', text: '每日认真记账', color: '#4facfe' },
+                    { label: 'B', text: '偶尔粗略记录', color: '#00f2fe' },
+                    { label: 'C', text: '心里大概估算', color: '#43e97b' },
+                    { label: 'D', text: '从不记录开销', color: '#fa709a' }
+                ],
+                percentages: [12, 28, 42, 18]
+            }
+        ];
+
+        function toggleQuestion(num) {
+            const content = document.getElementById('content' + num);
+            const arrow = document.getElementById('arrow' + num);
+            
+            content.classList.toggle('active');
+            arrow.classList.toggle('open');
+            
+            if (content.classList.contains('active')) {
+                drawChart(num);
+            }
+        }
+
+        function drawChart(questionNum) {
+            const canvas = document.getElementById('chart' + questionNum);
+            const statsDiv = document.getElementById('stats' + questionNum);
+            const q = questions[questionNum - 1];
+            
+            canvas.width = 350;
+            canvas.height = 350;
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = Math.min(centerX, centerY) - 25;
+
+            let startAngle = -Math.PI / 2;
+            
+            q.options.forEach((opt, index) => {
+                const sliceAngle = (q.percentages[index] / 100) * Math.PI * 2;
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, startAngle + sliceAngle);
+                ctx.closePath();
+                ctx.fillStyle = opt.color;
+                ctx.fill();
+                
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                const midAngle = startAngle + sliceAngle / 2;
+                const labelRadius = radius * 0.55;
+                const labelX = centerX + Math.cos(midAngle) * labelRadius;
+                const labelY = centerY + Math.sin(midAngle) * labelRadius;
+
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 22px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(opt.label, labelX, labelY);
+
+                ctx.font = '14px Arial';
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.fillText(q.percentages[index] + '%', labelX, labelY + 22);
+
+                startAngle += sliceAngle;
+            });
+
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius * 0.4, 0, Math.PI * 2);
+            ctx.fillStyle = 'white';
+            ctx.fill();
+
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('总人数', centerX, centerY - 10);
+            ctx.font = '22px Arial';
+            ctx.fillText('59', centerX, centerY + 12);
+
+            statsDiv.innerHTML = '';
+            q.options.forEach((opt, index) => {
+                const count = Math.round((q.percentages[index] / 100) * 59);
+                const statItem = document.createElement('div');
+                statItem.className = 'stat-item';
+                statItem.innerHTML = `
+                    <div class="stat-color" style="background: ${opt.color};"></div>
+                    <div class="stat-info">
+                        <div class="stat-label">${opt.label}. ${opt.text}</div>
+                        <div class="stat-value">${count}人 (${q.percentages[index]}%)</div>
+                    </div>
+                `;
+                statsDiv.appendChild(statItem);
+            });
+        }
+    </script>
+</body>
+</html>
